@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>瑞吉外卖管理端 - 登录</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .wrap { display: flex; width: 100vw; height: 100vh; }
+    /* 左侧菜品图 */
+    .left { flex: 1.15; background: #2b2f33 url('/backend/img/dish.png') center/cover no-repeat; }
+    /* 右侧表单 */
+    .right {
+      flex: 1; background: #fff; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 0 60px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 48px; }
+    .logo .mark {
+      width: 44px; height: 44px; border-radius: 50%; background: #FFC300;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .logo .name { font-size: 26px; font-weight: 700; color: #222; letter-spacing: 2px; }
+    .field {
+      width: 100%; max-width: 320px; display: flex; align-items: center;
+      border-bottom: 1px solid #e5e5e5; padding: 12px 4px; margin-bottom: 28px;
+    }
+    .field .icon { color: #999; font-size: 18px; margin-right: 10px; }
+    .field input {
+      flex: 1; border: none; outline: none; font-size: 16px; color: #333; background: transparent;
+    }
+    .btn {
+      width: 100%; max-width: 320px; margin-top: 12px; padding: 13px 0; border: none;
+      border-radius: 24px; background: #FFC300; color: #fff; font-size: 17px;
+      font-weight: 600; cursor: pointer; letter-spacing: 4px;
+    }
+    .btn:hover { background: #f5b800; }
+    .tip {
+      width: 100%; max-width: 320px; margin-bottom: 20px; padding: 12px 16px;
+      border-radius: 6px; background: #fdecec; color: #e04a4a; font-size: 14px; display: none;
+    }
+    .tip.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="left"></div>
+    <div class="right">
+      <div class="logo">
+        <div class="mark">🍜</div>
+        <div class="name">菩提阁</div>
+      </div>
+
+      <div id="tip" class="tip"></div>
+
+      <div class="field">
+        <span class="icon">👤</span>
+        <input id="username" type="text" placeholder="账号" autocomplete="username" value="admin">
+      </div>
+      <div class="field">
+        <span class="icon">🔒</span>
+        <input id="password" type="password" placeholder="密码" autocomplete="current-password" value="123456">
+      </div>
+      <button class="btn" onclick="doLogin()">登 录</button>
+    </div>
+  </div>
+
+  <script>
+    async function doLogin() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const tip = document.getElementById('tip');
+
+      if (!username || !password) {
+        showTip('请输入账号和密码');
+        return;
+      }
+
+      try {
+        const resp = await fetch('/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const res = await resp.json();
+
+        if (res.code === 1) {
+          const data = res.data;
+          // 令牌和用户信息存入 localStorage，后续请求带上
+          localStorage.setItem('admin_token', data.token);
+          localStorage.setItem('admin_info', JSON.stringify({
+            id: data.id, username: data.username, name: data.name, role: data.role
+          }));
+          window.location.href = '/backend/page/index/index.html';
+        } else {
+          showTip(res.msg || '用户名或密码错误！');
+        }
+      } catch (e) {
+        showTip('网络异常，请检查后端服务是否已启动');
+      }
+    }
+
+    function showTip(msg) {
+      const tip = document.getElementById('tip');
+      tip.textContent = msg;
+      tip.classList.add('show');
+    }
+
+    // 回车登录
+    document.getElementById('password').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doLogin();
+    });
+  </script>
+</body>
+</html>
