@@ -1,0 +1,35 @@
+# Compiled class file
+*.class
+
+# Log file
+*.log
+
+# BlueJ files
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package Files #
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# virtual machine crash logs, see https://docs.oracle.com/en/java/javase/17/troubleshooting/
+hs_err_pid*
+replay_pid*
+
+# Maven 编译产物
+target/
+
+# IDEA / 编辑器配置
+.idea/
+*.iml
+.vscode/
+
+# 本地运行脚本
+run.bat
