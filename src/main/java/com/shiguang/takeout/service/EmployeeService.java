@@ -2,6 +2,7 @@ package com.shiguang.takeout.service;
 
 import com.shiguang.takeout.common.BusinessException;
 import com.shiguang.takeout.common.JwtUtil;
+import com.shiguang.takeout.common.ResultCode;
 import com.shiguang.takeout.dto.AdminLoginDTO;
 import com.shiguang.takeout.dto.PasswordDTO;
 import com.shiguang.takeout.entity.Employee;
@@ -52,25 +53,25 @@ public class EmployeeService {
 
         // ⓪ 锁定检查：窗口内失败次数达到上限，直接拒绝，不再查库
         if (isLocked(username)) {
-            throw new BusinessException("账号已锁定，请 5 分钟后再试");
+            throw new BusinessException(ResultCode.LOGIN_FAILED, "账号已锁定，请 5 分钟后再试");
         }
 
         // ① 查账号。trim() 去掉用户误输入的首尾空格
         Employee employee = employeeMapper.getByUsername(username);
         if (employee == null) {
             recordFail(username);
-            throw new BusinessException("账号或密码错误");
+            throw new BusinessException(ResultCode.LOGIN_FAILED, "账号或密码错误");
         }
 
         // ② 校验密码：不是解密比对，而是把明文再算一遍哈希，比较结果
         if (!passwordEncoder.matches(dto.getPassword(), employee.getPassword())) {
             recordFail(username);
-            throw new BusinessException("账号或密码错误");
+            throw new BusinessException(ResultCode.LOGIN_FAILED, "账号或密码错误");
         }
 
         // ③ 校验状态：密码对了，但账号可能已被管理员停用
         if (employee.getStatus() != null && employee.getStatus() == 0) {
-            throw new BusinessException("该账号已被禁用，请联系管理员");
+            throw new BusinessException(ResultCode.LOGIN_FAILED, "该账号已被禁用，请联系管理员");
         }
 
         // ④ 登录成功：清零失败记录，签发令牌

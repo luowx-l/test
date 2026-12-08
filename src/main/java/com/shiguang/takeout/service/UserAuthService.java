@@ -2,6 +2,7 @@ package com.shiguang.takeout.service;
 
 import com.shiguang.takeout.common.BusinessException;
 import com.shiguang.takeout.common.JwtUtil;
+import com.shiguang.takeout.common.ResultCode;
 import com.shiguang.takeout.dto.UserLoginDTO;
 import com.shiguang.takeout.entity.User;
 import com.shiguang.takeout.mapper.UserMapper;
@@ -54,7 +55,7 @@ public class UserAuthService {
         // ① 校验验证码：从内存取出该手机号对应的验证码比对
         String savedCode = codeCache.get(dto.getPhone());
         if (savedCode == null || !savedCode.equals(dto.getCode())) {
-            throw new BusinessException("验证码不正确");
+            throw new BusinessException(ResultCode.LOGIN_FAILED, "验证码不正确");
         }
         // 验证码一次性：校验通过后立即删除，防止被重复使用
         codeCache.remove(dto.getPhone());

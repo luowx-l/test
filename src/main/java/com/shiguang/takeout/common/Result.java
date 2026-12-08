@@ -7,10 +7,12 @@ import java.io.Serializable;
 /**
  * 统一响应结果
  *
- * 约定三个状态码，全项目通用：
- *   code = 1    成功
- *   code = 0    业务失败（参数错、密码错、账号禁用……），msg 里放给用户看的原因
- *   code = 401  未登录 / 登录已失效，前端据此跳回登录页
+ * 约定（与 ResultCode 一一对应）：
+ *   code = 200   成功
+ *   code = 400   参数错误
+ *   code = 401   未登录 / 登录已失效，前端据此跳回登录页
+ *   code = 4001  登录失败（账号不存在、密码错误、锁定、禁用）
+ *   code = 500   服务器内部错误
  *
  * 为什么要统一？前端只需要判断 code，不用为每个接口写一套错误处理。
  */
@@ -21,40 +23,49 @@ public class Result<T> implements Serializable {
     private String msg;
     private T data;
 
+    /** 成功，无数据 */
     public static <T> Result<T> success() {
-        Result<T> r = new Result<>();
-        r.code = 1;
-        r.msg = "操作成功";
-        return r;
+        return build(ResultCode.SUCCESS, ResultCode.SUCCESS.getMsg(), null);
     }
 
+    /** 成功，带数据 */
     public static <T> Result<T> success(T data) {
-        Result<T> r = new Result<>();
-        r.code = 1;
-        r.msg = "操作成功";
-        r.data = data;
-        return r;
+        return build(ResultCode.SUCCESS, ResultCode.SUCCESS.getMsg(), data);
     }
 
+    /** 成功，自定义提示语 */
     public static <T> Result<T> success(String msg, T data) {
-        Result<T> r = new Result<>();
-        r.code = 1;
-        r.msg = msg;
-        r.data = data;
-        return r;
+        return build(ResultCode.SUCCESS, msg, data);
     }
 
-    public static <T> Result<T> error(String msg) {
-        Result<T> r = new Result<>();
-        r.code = 0;
-        r.msg = msg;
-        return r;
+    /** 失败，用枚举自带的提示语 */
+    public static <T> Result<T> error(ResultCode resultCode) {
+        return build(resultCode, resultCode.getMsg(), null);
     }
 
+    /** 失败，枚举定状态码 + 自定义提示语（最常用） */
+    public static <T> Result<T> error(ResultCode resultCode, String msg) {
+        return build(resultCode, msg, null);
+    }
+
+    /** 失败，直接给状态码（拦截器里用，不方便引枚举时） */
     public static <T> Result<T> error(Integer code, String msg) {
         Result<T> r = new Result<>();
         r.code = code;
         r.msg = msg;
+        return r;
+    }
+
+    /** 失败，默认按参数错误处理 */
+    public static <T> Result<T> error(String msg) {
+        return build(ResultCode.PARAM_ERROR, msg, null);
+    }
+
+    private static <T> Result<T> build(ResultCode resultCode, String msg, T data) {
+        Result<T> r = new Result<>();
+        r.code = resultCode.getCode();
+        r.msg = msg;
+        r.data = data;
         return r;
     }
 }
