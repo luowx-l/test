@@ -4,10 +4,14 @@ import com.shiguang.takeout.common.Result;
 import com.shiguang.takeout.entity.Employee;
 import com.shiguang.takeout.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * 管理端账号创建接口
@@ -42,5 +46,24 @@ public class EmployeeController {
     public Result<Void> save(@RequestBody Employee employee) {
         employeeService.save(employee);
         return Result.success("账号创建成功", null);
+    }
+
+    /**
+     * 员工条件列表查询。
+     *
+     * name、status 都用 @RequestParam(required = false)：
+     *   不传就是 null，Service / XML 里的 <if> 自动跳过该条件，实现「传了就筛，不传全查」。
+     *
+     * 示例：
+     *   GET /admin/employees                       全查
+     *   GET /admin/employees?name=店长             按姓名模糊筛
+     *   GET /admin/employees?status=0              按状态筛
+     *   GET /admin/employees?name=管理员&status=1   两个条件同时生效
+     */
+    @GetMapping("/employees")
+    public Result<List<Employee>> list(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer status) {
+        return Result.success(employeeService.list(name, status));
     }
 }

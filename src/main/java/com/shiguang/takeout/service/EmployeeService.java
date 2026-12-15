@@ -13,6 +13,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -118,6 +119,16 @@ public class EmployeeService {
             e.setPassword(null);
         }
         return e;
+    }
+
+    /**
+     * 条件列表查询：name（姓名模糊）、status（状态）都可选。
+     * 传了哪个条件就按哪个筛，两个都不传就是全查；返回前统一抹掉密码哈希。
+     */
+    public List<Employee> list(String name, Integer status) {
+        List<Employee> list = employeeMapper.list(name, status);
+        list.forEach(e -> e.setPassword(null));
+        return list;
     }
 
     /**

@@ -241,3 +241,23 @@ Content-Type: application/json
   "username": "",
   "password": "123456"
 }
+
+# ==========================================================
+# TASK 02 条件列表查询：传了就筛，不传全查（name、status 均可选）
+# ==========================================================
+
+### 27. 全查 —— 不传任何条件，返回全部员工
+GET {{host}}/admin/employees
+token: {{adminToken}}
+
+### 28. 只按姓名模糊查询 —— name=店长
+GET {{host}}/admin/employees?name=店长
+token: {{adminToken}}
+
+### 29. 只按状态查询 —— status=0（已停用）
+GET {{host}}/admin/employees?status=0
+token: {{adminToken}}
+
+### 30. 姓名 + 状态组合条件 —— name=管理员&status=1
+GET {{host}}/admin/employees?name=管理员&status=1
+token: {{adminToken}}
