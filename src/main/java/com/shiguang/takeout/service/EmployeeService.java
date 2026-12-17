@@ -184,4 +184,20 @@ public class EmployeeService {
         update.setPassword(passwordEncoder.encode(dto.getNewPassword()));
         employeeMapper.update(update);
     }
+
+    /**
+     * 批量停用：把 status 置 0。
+     * 两个容易漏的边界：空数组（不挡会拼出 in () 报 500）、
+     * 编号全不存在（影响行数为 0，要给出提示而不是假装成功）。
+     */
+    public int disable(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException("请选择要停用的账号");
+        }
+        int rows = employeeMapper.disableByIds(ids);
+        if (rows == 0) {
+            throw new BusinessException("编号不存在，或这些账号已经是停用状态");
+        }
+        return rows;
+    }
 }

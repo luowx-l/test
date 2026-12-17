@@ -67,4 +67,18 @@
         </where>
         order by id
     </select>
+
+    <!--
+      批量停用：foreach 把 id 数组展开成 in (?, ?, ?)。
+      collection="ids" 对应接口上 @Param("ids") 的名字；
+      separator="," 负责逗号，open/close 负责括号，别自己手拼字符串。
+    -->
+    <update id="disableByIds">
+        update employee
+        set status = 0, update_time = now()
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
 </mapper>

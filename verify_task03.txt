@@ -1,0 +1,14 @@
+### 31  GET /admin/employee/1
+{"code":200,"msg":"操作成功","data":{"id":1,"username":"admin","password":null,"name":"超级管理员","phone":"13800000000","role":"ADMIN","status":1,"createTime":"2026-11-29 23:31:11","updateTime":"2026-11-29 23:31:11"}}
+
+### 32  PUT /admin/employees/disable  [3]
+{"code":200,"msg":"已停用 1 个账号","data":null}
+
+### 33  GET /admin/employees?status=0
+{"code":200,"msg":"操作成功","data":[{"id":3,"username":"disabled","password":null,"name":"已停用账号","phone":"13800000009","role":"EMPLOYEE","status":0,"createTime":"2026-11-29 23:31:11","updateTime":"2026-12-17 09:49:15"}]}
+
+### 34  GET /admin/employee/999  (不存在)
+{"code":200,"msg":"操作成功","data":null}
+
+### 35  PUT /admin/employees/disable  []  (空数组)
+{"code":400,"msg":"请选择要停用的账号","data":null}

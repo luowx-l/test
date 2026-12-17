@@ -35,4 +35,7 @@ public interface EmployeeMapper {
      * 条件分页/列表查询：name、status 都可选，传了就拼条件，不传就全查
      */
     List<Employee> list(@Param("name") String name, @Param("status") Integer status);
+
+    /** 批量停用：把给定 id 的 status 置 0，返回影响行数 */
+    int disableByIds(@Param("ids") List<Long> ids);
 }

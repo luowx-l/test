@@ -5,7 +5,9 @@ import com.shiguang.takeout.entity.Employee;
 import com.shiguang.takeout.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -65,5 +67,25 @@ public class EmployeeController {
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Integer status) {
         return Result.success(employeeService.list(name, status));
+    }
+
+    /**
+     * 按编号查账号。
+     * id 不存在时 data 返回 null，而不是抛异常：调用方拿 null 就代表「没有这个人」，
+     * 少一个 HTTP 状态码分支，接口语义也更稳。
+     */
+    @GetMapping("/employee/{id}")
+    public Result<Employee> getById(@PathVariable Long id) {
+        return Result.success(employeeService.getById(id));
+    }
+
+    /**
+     * 批量停用。请求体是 id 数组，例如 [3,4]。
+     * 空数组要在 Service 里挡掉，否则 XML 的 foreach 会拼出 in () —— SQL 语法错误变成 500。
+     */
+    @PutMapping("/employees/disable")
+    public Result<Void> disable(@RequestBody List<Long> ids) {
+        int rows = employeeService.disable(ids);
+        return Result.success("已停用 " + rows + " 个账号", null);
     }
 }

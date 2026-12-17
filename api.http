@@ -261,3 +261,32 @@ token: {{adminToken}}
 ### 30. 姓名 + 状态组合条件 —— name=管理员&status=1
 GET {{host}}/admin/employees?name=管理员&status=1
 token: {{adminToken}}
+# ==========================================================
+# TASK 03 按编号查账号 + 批量停用（3 条正常路径 + 2 条异常路径）
+# ==========================================================
+
+### 31. 按编号查账号（正常：id=1 存在，返回该员工，password 已抹掉）
+GET {{host}}/admin/employee/1
+token: {{adminToken}}
+
+### 32. 批量停用（正常：停用 id=3 的账号，返回影响行数）
+PUT {{host}}/admin/employees/disable
+token: {{adminToken}}
+Content-Type: application/json
+
+[3]
+
+### 33. 停用后按状态复查（正常：status=0 现在应有 1 条）
+GET {{host}}/admin/employees?status=0
+token: {{adminToken}}
+
+### 34. 异常①：编号不存在（999）—— data 返回 null，而不是报错
+GET {{host}}/admin/employee/999
+token: {{adminToken}}
+
+### 35. 异常②：批量停用传空数组 —— 返回 400 参数错误，而不是 500
+PUT {{host}}/admin/employees/disable
+token: {{adminToken}}
+Content-Type: application/json
+
+[]
